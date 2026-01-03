@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Only English - DOCX Korean Remover</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <h1 class="title">Only English</h1>
+            <p class="subtitle">DOCX 파일에서 한국어를 깔끔하게 제거하고 하나의 문서로 합쳐줍니다.</p>
+        </header>
+
+        <section class="upload-section">
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <path d="M12 12v6" />
+                            <path d="M15 15l-3-3-3 3" />
+                        </svg>
+                    </div>
+                    <span>Word 파일을 여기에 끌어다 놓으세요</span>
+                    <p class="hint">또는 클릭하여 파일을 선택하세요 (여러 개 가능)</p>
+                </div>
+                <input type="file" id="file-input" name="files" multiple accept=".docx" style="display: none;">
+            </div>
+
+            <div id="file-list" class="file-list"></div>
+
+            <button id="process-btn" class="process-btn" disabled>
+                <span class="btn-text">문서 변환 및 합치기</span>
+                <div class="loader" id="loader"></div>
+            </button>
+        </section>
+
+        <footer class="footer">
+            <p>&copy; 2026 Only English. This work is licensed under CC BY-SA 4.0.</p>
+        </footer>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const processBtn = document.getElementById('process-btn');
+        const loader = document.getElementById('loader');
+        const btnText = document.querySelector('.btn-text');
+
+        let selectedFiles = [];
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        ['dragleave', 'dragend'].forEach(type => {
+            dropZone.addEventListener(type, () => {
+                dropZone.classList.remove('drag-over');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+        });
+
+        function handleFiles(files) {
+            const docxFiles = Array.from(files).filter(file => file.name.endsWith('.docx'));
+            if (docxFiles.length > 0) {
+                selectedFiles = [...selectedFiles, ...docxFiles];
+                updateFileList();
+            }
+        }
+
+        function updateFileList() {
+            fileList.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    <span class="file-name">${file.name}</span>
+                    <button class="remove-btn" onclick="removeFile(${index})">&times;</button>
+                `;
+                fileList.appendChild(item);
+            });
+            processBtn.disabled = selectedFiles.length === 0;
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        processBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            processBtn.disabled = true;
+            loader.style.display = 'block';
+            btnText.style.opacity = '0.5';
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    console.log("Response received successfully");
+                    const blob = await response.blob();
+                    console.log("Blob created, size:", blob.size);
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "cleaned_combined_document.docx";
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Revoke after a delay to ensure the browser has started the download
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        console.log("URL revoked");
+                    }, 5000);
+                } else {
+                    const errorText = await response.text();
+                    console.error("Server error:", errorText);
+                    alert('파일 변환 중 오류가 발생했습니다: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                alert('서버와 통신하는 중 오류가 발생했습니다.');
+            } finally {
+                processBtn.disabled = false;
+                loader.style.display = 'none';
+                btnText.style.opacity = '1';
+            }
+        });
+    </script>
+</body>
+
+</html>
