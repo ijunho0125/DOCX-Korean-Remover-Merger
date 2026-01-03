@@ -54,6 +54,7 @@
 
         <footer class="footer">
             <p>&copy; 2026 Only English. This work is licensed under CC BY-SA 4.0.</p>
+            <button id="shutdown-btn" class="shutdown-btn">프로그램 종료</button>
         </footer>
     </main>
 
@@ -62,6 +63,7 @@
         const fileInput = document.getElementById('file-input');
         const fileList = document.getElementById('file-list');
         const processBtn = document.getElementById('process-btn');
+        const shutdownBtn = document.getElementById('shutdown-btn');
         const loader = document.getElementById('loader');
         const btnText = document.querySelector('.btn-text');
 
@@ -164,6 +166,18 @@
                 processBtn.disabled = false;
                 loader.style.display = 'none';
                 btnText.style.opacity = '1';
+            }
+        });
+
+        shutdownBtn.addEventListener('click', async () => {
+            if (confirm('프로그램을 종료하시겠습니까?')) {
+                try {
+                    await fetch('/shutdown', { method: 'POST' });
+                    window.close();
+                    document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;flex-direction:column;gap:20px;"><h1>프로그램이 종료되었습니다.</h1><p>이 창을 닫으셔도 됩니다.</p></div>';
+                } catch (e) {
+                    console.error(e);
+                }
             }
         });
     </script>

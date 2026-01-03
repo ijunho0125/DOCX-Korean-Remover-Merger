@@ -1,12 +1,36 @@
 import re
 import os
+import sys
+import webbrowser
+import uuid
+from threading import Timer
 from flask import Flask, render_template, request, send_file, after_this_request
 from docx import Document
 from io import BytesIO
-import uuid
 
-app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = 'temp_uploads'
+# Handle resource paths for PyInstaller
+def resource_path(relative_path):
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, relative_path)
+
+# Handle writable paths (where the EXE is actually located)
+def get_writable_path(filename):
+    if getattr(sys, 'frozen', False):
+        # Running as EXE
+        base_path = os.path.dirname(sys.executable)
+    else:
+        # Running as Script
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, filename)
+
+app = Flask(__name__, 
+            template_folder=resource_path('templates'),
+            static_folder=resource_path('static'))
+
+app.config['UPLOAD_FOLDER'] = get_writable_path('temp_uploads')
 
 # Ensure the upload folder exists
 if not os.path.exists(app.config['UPLOAD_FOLDER']):
@@ -135,5 +159,22 @@ def process():
         traceback.print_exc()
         return f"Error processing documents: {str(e)}", 500
 
+@app.route('/shutdown', methods=['POST'])
+def shutdown():
+    print("Shutting down server...")
+    os._exit(0)
+    return "Server shutting down..."
+
+def open_browser():
+    webbrowser.open_new('http://127.0.0.1:5000/')
+
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    # Optimization: ensure temp_uploads exists locally next to the exe
+    if not os.path.exists(app.config['UPLOAD_FOLDER']):
+        os.makedirs(app.config['UPLOAD_FOLDER'])
+        
+    # Open browser only in the main process (not in reloader)
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true" or not app.debug:
+        Timer(1, open_browser).start()
+        
+    app.run(debug=False, port=5000)

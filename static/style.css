@@ -71,8 +71,13 @@ body {
 }
 
 @keyframes move {
-    from { transform: translate(0, 0) scale(1); }
-    to { transform: translate(100px, 50px) scale(1.1); }
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+
+    to {
+        transform: translate(100px, 50px) scale(1.1);
+    }
 }
 
 .container {
@@ -121,7 +126,8 @@ body {
     margin-bottom: 24px;
 }
 
-.drop-zone:hover, .drop-zone.drag-over {
+.drop-zone:hover,
+.drop-zone.drag-over {
     border-color: var(--primary);
     background: rgba(0, 113, 227, 0.05);
 }
@@ -161,8 +167,15 @@ body {
 }
 
 @keyframes slideIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .file-name {
@@ -227,16 +240,44 @@ body {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .footer {
     margin-top: 40px;
     color: var(--text-secondary);
     font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.shutdown-btn {
+    background: rgba(255, 59, 48, 0.1);
+    color: #ff3b30;
+    border: 1px solid rgba(255, 59, 48, 0.2);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.shutdown-btn:hover {
+    background: rgba(255, 59, 48, 0.15);
+    transform: translateY(-1px);
 }
 
 @media (max-width: 480px) {
-    .title { font-size: 2.2rem; }
-    .upload-section { padding: 24px; }
+    .title {
+        font-size: 2.2rem;
+    }
+
+    .upload-section {
+        padding: 24px;
+    }
 }
