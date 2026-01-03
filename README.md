@@ -46,4 +46,15 @@ DOCX 파일에서 한국어(한글)를 자동으로 찾아 삭제하고, 여러 
 4. 저장 창이 뜨면 결과물을 저장할 위치를 선택합니다.
 
 ## ⚖️ 라이선스
-This work is licensed under CC BY-SA 4.0.
+This work is licensed under a
+[Creative Commons Attribution-ShareAlike 4.0 International License][cc-by-sa].
+
+[![CC BY-SA 4.0][cc-by-sa-image]][cc-by-sa]
+
+[cc-by-sa]: http://creativecommons.org/licenses/by-sa/4.0/
+[cc-by-sa-image]: https://licensebuttons.net/l/by-sa/4.0/88x31.png
+[cc-by-sa-shield]: https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg
+
+## 🖥️ 스크린샷
+<img width="854" height="980" alt="image" src="https://github.com/user-attachments/assets/0e73d1e7-8fbd-408d-bd33-6136b1b176a8" />
+
