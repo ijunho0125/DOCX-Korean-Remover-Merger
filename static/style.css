@@ -249,27 +249,6 @@ body {
     margin-top: 40px;
     color: var(--text-secondary);
     font-size: 0.85rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-}
-
-.shutdown-btn {
-    background: rgba(255, 59, 48, 0.1);
-    color: #ff3b30;
-    border: 1px solid rgba(255, 59, 48, 0.2);
-    padding: 8px 16px;
-    border-radius: 10px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.shutdown-btn:hover {
-    background: rgba(255, 59, 48, 0.15);
-    transform: translateY(-1px);
 }
 
 @media (max-width: 480px) {

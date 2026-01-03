@@ -1,0 +1,33 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# PyInstaller artifacts
+build/
+dist/
+*.spec
+
+# Project specific
+temp_uploads/
+app_icon.ico
+convert_icon.py
+create_test_file.py
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# System
+Thumbs.db
+Desktop.ini
+.DS_Store

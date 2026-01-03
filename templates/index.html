@@ -54,7 +54,6 @@
 
         <footer class="footer">
             <p>&copy; 2026 Only English. This work is licensed under CC BY-SA 4.0.</p>
-            <button id="shutdown-btn" class="shutdown-btn">프로그램 종료</button>
         </footer>
     </main>
 
@@ -63,7 +62,6 @@
         const fileInput = document.getElementById('file-input');
         const fileList = document.getElementById('file-list');
         const processBtn = document.getElementById('process-btn');
-        const shutdownBtn = document.getElementById('shutdown-btn');
         const loader = document.getElementById('loader');
         const btnText = document.querySelector('.btn-text');
 
@@ -139,25 +137,34 @@
 
                 if (response.ok) {
                     console.log("Response received successfully");
-                    const blob = await response.blob();
-                    console.log("Blob created, size:", blob.size);
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = "cleaned_combined_document.docx";
-                    document.body.appendChild(a);
-                    a.click();
+                    const data = await response.json();
+                    if (data.result_path) {
+                        console.log("Triggering native save for:", data.result_path);
 
-                    // Revoke after a delay to ensure the browser has started the download
-                    setTimeout(() => {
-                        window.URL.revokeObjectURL(url);
-                        document.body.removeChild(a);
-                        console.log("URL revoked");
-                    }, 5000);
+                        // Check if pywebview API is available
+                        if (window.pywebview && window.pywebview.api) {
+                            try {
+                                const result = await window.pywebview.api.save_file(data.result_path);
+                                if (result.status === 'success') {
+                                    alert('파일이 성공적으로 저장되었습니다.');
+                                } else if (result.status === 'error') {
+                                    alert('파일 저장 중 오류가 발생했습니다: ' + result.message);
+                                }
+                            } catch (e) {
+                                console.error("Native API call failed:", e);
+                                alert('시스템 기능을 호출하는 중 오류가 발생했습니다.');
+                            }
+                        } else {
+                            console.error("Native API not found");
+                            alert('시스템 기능을 불러오지 못했습니다. 프로그램을 다시 시작해 주세요.');
+                        }
+                    } else {
+                        alert('변환된 파일을 찾을 수 없습니다.');
+                    }
                 } else {
-                    const errorText = await response.text();
-                    console.error("Server error:", errorText);
-                    alert('파일 변환 중 오류가 발생했습니다: ' + errorText);
+                    const errorData = await response.json();
+                    console.error("Server error:", errorData.error);
+                    alert('파일 변환 중 오류가 발생했습니다: ' + errorData.error);
                 }
             } catch (error) {
                 console.error('Fetch error:', error);
@@ -166,18 +173,6 @@
                 processBtn.disabled = false;
                 loader.style.display = 'none';
                 btnText.style.opacity = '1';
-            }
-        });
-
-        shutdownBtn.addEventListener('click', async () => {
-            if (confirm('프로그램을 종료하시겠습니까?')) {
-                try {
-                    await fetch('/shutdown', { method: 'POST' });
-                    window.close();
-                    document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;flex-direction:column;gap:20px;"><h1>프로그램이 종료되었습니다.</h1><p>이 창을 닫으셔도 됩니다.</p></div>';
-                } catch (e) {
-                    console.error(e);
-                }
             }
         });
     </script>
